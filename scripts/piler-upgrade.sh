@@ -135,10 +135,12 @@ run_migrations() {
    ls "$dir"/sql/*.sql >/dev/null 2>&1 || { echo "ERROR: no SQL migrations in ${new_image}" >&2; return 1; }
    dbs="$(databases)" || return 1
 
-   # All the files in one session per database: one exec each, not per file
+   # All the files in one session per database: one exec each, not per file.
+   # Their output is shown: a migration lists what it can't change itself
+   # (✗ ...) and what the admin has to do
    for db in $dbs; do
       echo "Migrations: ${db}"
-      cat "$dir"/sql/*.sql | run_sql "$db" >/dev/null || { echo "ERROR: the migrations on ${db} (the line is of all the files)" >&2; return 1; }
+      cat "$dir"/sql/*.sql | run_sql -N "$db" | sed 's/^/   /' || { echo "ERROR: the migrations on ${db} (the line is of all the files)" >&2; return 1; }
    done
 
    # A master's tenant tables are distributed tables, the workers have the data
@@ -148,7 +150,8 @@ run_migrations() {
 
    ls "$dir"/manticore/*.sql >/dev/null 2>&1 || return 0
    for db in $dbs; do
-      sed "s/TENANTID/${db}/g" "$dir"/manticore/*.sql | docker compose exec -T manticore mysql -h0 -P9306 >/dev/null \
+      echo "Manticore migrations: ${db}"
+      sed "s/TENANTID/${db}/g" "$dir"/manticore/*.sql | docker compose exec -T manticore mysql -N -h0 -P9306 | sed 's/^/   /' \
          || { echo "ERROR: the Manticore migrations on the index of ${db}" >&2; return 1; }
    done
 }
