@@ -146,6 +146,9 @@ services:
       # The emails piler and s3uploader couldn't archive or upload, kept
       # over container recreates
       - piler_error:/var/piler/error
+      # The audit events the SIEM didn't take yet, shared by piler-ui and
+      # pilerimport (piler): either one sends the other's when it's back
+      - piler_siem_spool:/var/piler/siem-spool
       - ./license.jwt:/etc/piler/license.jwt:ro
       - ./piler.key:/etc/piler/piler.key:ro
       - ./piler.env:/var/piler/.env:ro
@@ -210,6 +213,9 @@ services:
       - piler_store:/var/piler/store:ro
       - piler_astore:/var/piler/astore:ro
       - piler_export:/var/piler/export
+      # The audit events the SIEM didn't take yet, shared by piler-ui and
+      # pilerimport (piler): either one sends the other's when it's back
+      - piler_siem_spool:/var/piler/siem-spool
       - ./license.jwt:/etc/piler/license.jwt:ro
       - ./piler.key:/etc/piler/piler.key:ro
       - ./piler.env:/app/.env:ro
@@ -300,6 +306,7 @@ volumes:
   piler_error:
     external: true
   piler_export: {}
+  piler_siem_spool: {}
   piler_rustfs:
     external: true
 

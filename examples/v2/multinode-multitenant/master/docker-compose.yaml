@@ -94,6 +94,9 @@ services:
       - PILER_ENV_FILE=/var/piler/.env
     volumes:
       - piler_tenant:/var/piler/tenant
+      # The audit events the SIEM didn't take yet, shared by piler-ui and
+      # pilerimport (piler): either one sends the other's when it's back
+      - piler_siem_spool:/var/piler/siem-spool
       - ./license.jwt:/etc/piler/license.jwt:ro
       - ./piler.key:/etc/piler/piler.key:ro
       - ./piler.env:/var/piler/.env:ro
@@ -128,6 +131,9 @@ services:
       # New tenants are written here, the piler container creates them
       - piler_tenant:/var/piler/tenant
       - piler_export:/var/piler/export
+      # The audit events the SIEM didn't take yet, shared by piler-ui and
+      # pilerimport (piler): either one sends the other's when it's back
+      - piler_siem_spool:/var/piler/siem-spool
       - ./license.jwt:/etc/piler/license.jwt:ro
       - ./piler.key:/etc/piler/piler.key:ro
       - ./piler.env:/app/.env:ro
@@ -192,6 +198,7 @@ volumes:
   piler_traefik:
     external: true
   piler_export: {}
+  piler_siem_spool: {}
 
 networks:
   piler:
