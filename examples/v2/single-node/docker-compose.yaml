@@ -169,6 +169,9 @@ services:
 
   piler-ui:
     image: sutoj/piler-ui:${PILER_VERSION}
+    # The shutdown writes the audit entries and spools the SIEM events of
+    # each process (up to ~15 s); docker stop's default is 10 s
+    stop_grace_period: 30s
     container_name: piler-ui
     restart: unless-stopped
     init: true
