@@ -85,7 +85,7 @@ files. Then, in this directory:
 
 ```
 ../../../scripts/piler-upgrade.sh           # your versions, and the newer releases
-../../../scripts/piler-upgrade.sh 2.3.1     # upgrade piler-ee
+../../../scripts/piler-upgrade.sh 2.4.2     # upgrade piler-ee
 ```
 
 `piler-upgrade.sh` is in `scripts/` of this repository. On a host with a
