@@ -28,7 +28,7 @@ http:
         customResponseHeaders:
           Server: ""
           Strict-Transport-Security: "max-age=31536000"
-          X-Content-Type-Optionsi: "nosniff"
+          X-Content-Type-Options: "nosniff"
           Referrer-Policy: "same-origin"
   routers:
     piler:

@@ -12,13 +12,36 @@ http:
       entryPoints:
         - websecure
       service: piler-ui
+      middlewares:
+        - hsts
       tls:
         certResolver: letsencrypt
 {{- end }}
 {{- end }}
+
+  # HSTS: browsers use https only for a year. piler doesn't send it, as it
+  # doesn't know it's behind https.
+  middlewares:
+    hsts:
+      headers:
+        stsSeconds: 31536000
 
   services:
     piler-ui:
       loadBalancer:
         servers:
           - url: "http://piler-ui:3000"
+
+# TLS 1.2 and 1.3 only, and in TLS 1.2 only the AEAD ciphers with forward
+# secrecy (no CBC: LUCKY13). TLS 1.3 needs nothing: Go offers only good ones.
+tls:
+  options:
+    default:
+      minVersion: VersionTLS12
+      cipherSuites:
+        - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+        - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+        - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+        - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+        - TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256
+        - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256
