@@ -254,6 +254,27 @@ docker compose exec s3uploader sh -c 'mv /var/piler/error/*.m /var/piler/s3/0/'
    done | mariadb -h manticore -P9306'
    ```
 
+## PDF export and Office preview
+
+The PDF export of emails and the preview of Office attachments (piler-ee
+2.4.4 or later) need Gotenberg, on the master and on every worker: a
+worker converts the attachments of its own emails. The two Gotenberg
+containers are in both `docker-compose.yaml` files, and start only when
+you turn them on, on each node:
+
+1. In `.env`: `COMPOSE_PROFILES=gotenberg` and `VALKEY_MAXMEMORY=192mb`
+   (the preview's PDF cache, `ATTACHMENT_PREVIEW_CACHE_SIZE`, 64 MiB by
+   default, is in each node's Valkey: raise it by as much).
+2. In `piler.env`: uncomment `GOTENBERG_ADDR` and `GOTENBERG_OFFICE_ADDR`,
+   or only the one you need.
+3. `docker compose up -d --force-recreate cache piler-ui`.
+
+There are two on purpose: the Office one parses untrusted files with
+LibreOffice, so it runs alone, with outbound fetches denied, without
+volumes or secrets, on a network only piler-ui reaches. See
+[GOTENBERG_ADDR](https://docs.mailpiler.com/piler-ee-fiber/fiber-ui-config-options/#gotenberg_addr)
+and [GOTENBERG_OFFICE_ADDR](https://docs.mailpiler.com/piler-ee-fiber/fiber-ui-config-options/#gotenberg_office_addr).
+
 ## Monitoring
 
 See the [monitoring example](../../monitoring/): scrape the master's

@@ -183,6 +183,12 @@ SCANNER_VERSION=${SCANNER_VERSION_DEFAULT}
 # no restore, keep a copy off this host.
 BACKUP_REPOSITORY=${BACKUP_REPOSITORY:-}
 BACKUP_PASSWORD=$(random_hex 32)
+
+# The Gotenberg containers (the PDF export of emails, the Office attachment
+# preview: see the README) start with this; the Office preview's cache
+# needs more Valkey memory
+#COMPOSE_PROFILES=gotenberg
+#VALKEY_MAXMEMORY=192mb
 BACKUP_KEEP_DAILY=7
 BACKUP_KEEP_WEEKLY=4
 BACKUP_KEEP_MONTHLY=12

@@ -72,6 +72,29 @@ The database passwords are used when the database is created only:
 changing them in `.env` doesn't change them in the database.
 `MYSQL_PASSWORD` is in both files.
 
+### PDF export and Office preview
+
+The PDF export of emails and the preview of Office attachments (docx,
+xlsx, pptx, odt, ods, odp; piler-ee 2.4.4 or later) need Gotenberg. Its
+two containers are in `docker-compose.yaml`, but they start only when you
+turn them on:
+
+1. In `.env`: `COMPOSE_PROFILES=gotenberg`, and `VALKEY_MAXMEMORY=192mb`
+   (the preview's PDF cache, `ATTACHMENT_PREVIEW_CACHE_SIZE`, 64 MiB by
+   default, is in Valkey: raise it by as much).
+2. In `env`: uncomment `GOTENBERG_ADDR` (the PDF export) and
+   `GOTENBERG_OFFICE_ADDR` (the Office preview), or only the one you need.
+3. `docker compose up -d --force-recreate cache piler-ui`, which also
+   starts the Gotenberg containers.
+
+There are two on purpose: the Office one (`gotenberg-office`) parses
+untrusted files with LibreOffice, so it runs alone, with outbound fetches
+denied, without volumes or secrets, on a network only piler-ui reaches.
+Pointing both settings at one Gotenberg works, but piler-ui logs a warning.
+Each one runs only its own engine, which starts on the first request. See
+[GOTENBERG_ADDR](https://docs.mailpiler.com/piler-ee-fiber/fiber-ui-config-options/#gotenberg_addr)
+and [GOTENBERG_OFFICE_ADDR](https://docs.mailpiler.com/piler-ee-fiber/fiber-ui-config-options/#gotenberg_office_addr).
+
 ### Tenants
 
 With a multi-tenant license, each tenant has its own hostname. Add it to

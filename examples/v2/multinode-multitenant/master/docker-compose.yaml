@@ -66,7 +66,9 @@ services:
     cap_add:
       - SETUID
       - SETGID
-    command: valkey-server --maxmemory 128mb --maxmemory-policy allkeys-lru
+    # Raise it by ATTACHMENT_PREVIEW_CACHE_SIZE (64 MiB by default) with the
+    # Office preview on: VALKEY_MAXMEMORY=192mb in .env
+    command: valkey-server --maxmemory ${VALKEY_MAXMEMORY:-128mb} --maxmemory-policy allkeys-lru
     healthcheck:
       test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
       interval: "10s"
@@ -124,6 +126,10 @@ services:
     stop_grace_period: 30s
     init: true
     user: "2001:1001"
+    networks:
+      - piler
+      - gotenberg
+      - gotenberg-office
     environment:
       - XDG_CACHE_HOME=/tmp/.cache
       - WORKERS=${WORKERS}
@@ -162,6 +168,42 @@ services:
         condition: service_healthy
       piler:
         condition: service_healthy
+
+  # The PDF export of emails (GOTENBERG_ADDR) and the Office attachment
+  # preview (GOTENBERG_OFFICE_ADDR): they start only with
+  # COMPOSE_PROFILES=gotenberg in .env. Two of them, each running one engine
+  # (no more memory than one with both): the Office one parses untrusted
+  # files, so it shares nothing with the email export. No volumes, no
+  # secrets, and networks without egress that only piler-ui reaches.
+  gotenberg:
+    <<: *defaults
+    image: gotenberg/gotenberg:8.40.0
+    profiles: [gotenberg]
+    command:
+      - gotenberg
+      - --libreoffice-disable-routes=true
+      # Chromium loads the files of the request only
+      - --chromium-allow-list=^file:///tmp/.*
+    cap_drop:
+      - ALL
+    networks:
+      - gotenberg
+
+  gotenberg-office:
+    <<: *defaults
+    image: gotenberg/gotenberg:8.40.0
+    profiles: [gotenberg]
+    command:
+      - gotenberg
+      - --chromium-disable-routes=true
+      # LibreOffice may follow the links of a document: none out
+      - --libreoffice-deny-private-ips
+      - --libreoffice-deny-public-ips
+      - --api-timeout=35s
+    cap_drop:
+      - ALL
+    networks:
+      - gotenberg-office
 
   traefik:
     <<: *defaults
@@ -211,3 +253,10 @@ networks:
     ipam:
       config:
         - subnet: 172.31.251.0/24
+  # Gotenberg's, without egress: only piler-ui reaches them
+  gotenberg:
+    name: piler-master-gotenberg
+    internal: true
+  gotenberg-office:
+    name: piler-master-gotenberg-office
+    internal: true
