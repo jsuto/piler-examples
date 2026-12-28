@@ -17,7 +17,7 @@ set -o errexit
 set -o pipefail
 
 PILER_VERSION_DEFAULT="2.4.2"
-PILER_SMTP_VERSION_DEFAULT="1.1.11"
+PILER_SMTP_VERSION_DEFAULT="1.1.13"
 SCANNER_VERSION_DEFAULT="1.4.2"
 
 VOLUMES=( piler_db piler_manticore piler_etc piler_store piler_astore piler_tmp piler_traefik piler_error )
@@ -249,12 +249,6 @@ install_license() {
       cp "$LICENSE_FILE" license.jwt
       chmod 644 license.jwt
       echo "Copied the license"
-   fi
-
-   if [[ ! -f license.pub ]]; then
-      curl -fsS -o license.pub https://download.mailpiler.com/license.pub \
-         || error "couldn't download license.pub, get it from https://download.mailpiler.com/license.pub"
-      echo "Downloaded license.pub"
    fi
 }
 

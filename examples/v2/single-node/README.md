@@ -37,7 +37,7 @@ writes:
 - `env`: the settings of piler, piler-ui and the scanner, from `env.dist`,
   with a random `JWT_SECRET` and `IMAP_ENCRYPT_KEY`
 - `piler.key`: the key the emails are encrypted with
-- `license.jwt`, `license.pub`, and the volumes
+- `license.jwt`, and the volumes
 
 Back up `piler.key`, `.env` and `env`, outside the host: **without
 piler.key the archive can't be read**.
@@ -133,6 +133,10 @@ in `.env`, then `docker compose pull` and `docker compose up -d --wait`.
 The piler container adds the `participants` column to the index at its
 start (2.2.5).
 
+`docker-compose.yaml` doesn't mount `license.pub` any more: it needs
+piler-smtp 1.1.13 or later, an older one doesn't start without the file. Set
+`PILER_SMTP_VERSION` in `.env` before you take the new `docker-compose.yaml`.
+
 An installation set up before traefik got its fixed address (172.31.250.10)
 has `TRUSTED_PROXIES=172.16.0.0/12` in `env`: set it to `172.31.250.10`.
 The next `docker compose up -d` recreates the `piler` network with its
@@ -214,7 +218,7 @@ of the existing database. To use the new files:
    MYSQL_PASSWORD=<the MYSQL_PASSWORD of your docker-compose.yaml>
    MYSQL_ROOT_PASSWORD=<the MYSQL_ROOT_PASSWORD of your docker-compose.yaml>
    PILER_VERSION=2.3.1
-   PILER_SMTP_VERSION=1.1.9
+   PILER_SMTP_VERSION=1.1.13
    SCANNER_VERSION=1.3.3
    ```
 

@@ -5,7 +5,7 @@ node and any number of worker nodes, the emails stored in S3-compatible
 object storage. It follows the conventions of the
 [single-node example](../single-node/).
 
-The `.env` files have piler-ee 2.3.1, piler-smtp 1.1.9 and scanner 1.3.3.
+The `.env` files have piler-ee 2.4.2, piler-smtp 1.1.13 and scanner 1.4.2.
 Tested with piler-ee 2.2.5, piler-smtp 1.1.7 and scanner 1.3.1, one master
 and two workers.
 
@@ -153,12 +153,7 @@ On the master host, in the `master/` directory:
 
 On every worker host, in a copy of the `worker/` directory:
 
-1. Copy `piler.key`, the worker's own license (`license.jwt`) and the
-   license public key:
-
-   ```
-   curl -o license.pub https://download.mailpiler.com/license.pub
-   ```
+1. Copy `piler.key` and the worker's own license (`license.jwt`).
 
 2. Edit `.env`: `WORKER_NAME`, `PRIVATE_IP`, `MASTER_HOST`, the passwords
    and secrets, the S3 settings.
@@ -309,6 +304,10 @@ A worker with the RustFS service: put `COMPOSE_PROFILES=s3` into its
 
 By hand: set `PILER_VERSION` in `.env`, then `docker compose pull` and
 `docker compose up -d --wait`.
+
+A worker's `docker-compose.yaml` doesn't mount `license.pub` any more: it needs
+piler-smtp 1.1.13 or later, an older one doesn't start without the file. Set
+`PILER_SMTP_VERSION` in `.env` before you take the new `docker-compose.yaml`.
 
 A master set up before traefik got its fixed address (172.31.251.10) has
 `TRUSTED_PROXIES=172.16.0.0/12` in `piler.env`: set it to `172.31.251.10`.

@@ -108,7 +108,6 @@ services:
       # It accepts the emails of a tenant once its store directory exists
       - piler_store:/var/piler/store:ro
       - ./license.jwt:/etc/piler/license.jwt:ro
-      - ./license.pub:/etc/piler/license.pub:ro
       - ./piler.conf:/etc/piler/piler.conf:ro
     healthcheck:
       test: curl -s smtp://localhost/

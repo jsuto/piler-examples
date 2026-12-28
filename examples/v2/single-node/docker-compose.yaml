@@ -103,7 +103,6 @@ services:
       - piler_tmp:/var/piler/tmp
       - piler_store:/var/piler/store:ro
       - ./license.jwt:/etc/piler/license.jwt:ro
-      - ./license.pub:/etc/piler/license.pub:ro
       - ./piler.conf:/etc/piler/piler.conf:ro
     healthcheck:
       test: curl -s smtp://localhost/
