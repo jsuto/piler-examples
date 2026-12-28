@@ -108,7 +108,7 @@ files. Then, in this directory:
 
 ```
 ../../../scripts/piler-upgrade.sh           # your versions, and the newer releases
-../../../scripts/piler-upgrade.sh 2.4.2     # upgrade piler-ee
+../../../scripts/piler-upgrade.sh 2.4.4     # upgrade piler-ee
 ```
 
 `piler-upgrade.sh` is in `scripts/` of this repository. On a host with a
@@ -132,6 +132,21 @@ in `.env`, then `docker compose pull` and `docker compose up -d --wait`.
 
 The piler container adds the `participants` column to the index at its
 start (2.2.5).
+
+MariaDB is 13.1 now (it was 12.0.2). With the new `docker-compose.yaml`,
+upgrade MariaDB on its own, before `piler-upgrade.sh`:
+
+1. Make a backup (`piler-backup.sh`), and keep the old
+   `docker-compose.yaml`.
+2. `docker compose up -d --wait mysql`: it starts 13.1 on the existing data
+   and upgrades the system tables (`MARIADB_AUTO_UPGRADE`).
+3. Then upgrade piler-ee with `piler-upgrade.sh 2.4.4`.
+
+In this order the dump `piler-upgrade.sh` makes is of 13.1. A full dump of
+12.0.2 can't be loaded into 13.1 (`Column count of mysql.proc is wrong`): to
+go back to one, load it into an empty 12.0.2, with the old
+`docker-compose.yaml`. `piler-backup.sh restore` does that by itself, it
+restores the `docker-compose.yaml` of the backup too.
 
 `docker-compose.yaml` doesn't mount `license.pub` any more: it needs
 piler-smtp 1.1.13 or later, an older one doesn't start without the file. Set
@@ -206,8 +221,8 @@ An installation set up before setup.sh had its settings in
 when it finds the database volume: random passwords would lock piler out
 of the existing database. To use the new files:
 
-1. Copy your `env`, `docker-compose.yaml` and `traefik-dynamic.yaml`
-   somewhere safe. In this repository `env` became `env.dist`; your `env`
+1. Dump the databases, and copy your `env`, `docker-compose.yaml` and
+   `traefik-dynamic.yaml` somewhere safe. In this repository `env` became `env.dist`; your `env`
    stays as it is, piler keeps reading it.
 2. Create `.env` with the values of your old files:
 
@@ -217,9 +232,9 @@ of the existing database. To use the new files:
    ACME_EMAIL=hostmaster@example.com
    MYSQL_PASSWORD=<the MYSQL_PASSWORD of your docker-compose.yaml>
    MYSQL_ROOT_PASSWORD=<the MYSQL_ROOT_PASSWORD of your docker-compose.yaml>
-   PILER_VERSION=2.3.1
+   PILER_VERSION=<the sutoj/piler-ee version of your docker-compose.yaml>
    PILER_SMTP_VERSION=1.1.13
-   SCANNER_VERSION=1.3.3
+   SCANNER_VERSION=<the sutoj/scanner version of your docker-compose.yaml>
    ```
 
    `PILER_HOSTNAME` is the hostname in your `traefik-dynamic.yaml`, the
@@ -227,7 +242,9 @@ of the existing database. To use the new files:
 3. If your `env` has no `JWT_SECRET`, add one:
    `echo "JWT_SECRET=$(openssl rand -hex 32)" >> env`
 4. Take the new `docker-compose.yaml` and `traefik-dynamic.yaml`, then run
-   `docker compose up -d`.
+   `docker compose up -d --wait`. This also upgrades MariaDB to 13.1.
+5. Upgrade piler-ee and the scanner, see [Upgrade](#upgrade):
+   `../../../scripts/piler-upgrade.sh --scanner 1.4.4 2.4.4`
 
 The new `traefik-dynamic.yaml` has no router for the traefik dashboard.
 

@@ -14,7 +14,7 @@ x-defaults: &defaults
 services:
   mysql:
     <<: *defaults
-    image: mariadb:12.0.2
+    image: mariadb:13.1
     cap_drop:
       - ALL
     cap_add:
@@ -26,6 +26,9 @@ services:
       - MYSQL_USER=piler
       - MYSQL_PASSWORD=${MYSQL_PASSWORD}
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      # A data directory of an older MariaDB: upgrade its system tables at
+      # the start (a new installation has nothing to upgrade)
+      - MARIADB_AUTO_UPGRADE=1
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     volumes:
       - piler_db:/var/lib/mysql

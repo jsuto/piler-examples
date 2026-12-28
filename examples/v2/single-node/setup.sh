@@ -16,9 +16,9 @@ set -o nounset
 set -o errexit
 set -o pipefail
 
-PILER_VERSION_DEFAULT="2.4.2"
+PILER_VERSION_DEFAULT="2.4.4"
 PILER_SMTP_VERSION_DEFAULT="1.1.13"
-SCANNER_VERSION_DEFAULT="1.4.2"
+SCANNER_VERSION_DEFAULT="1.4.4"
 
 VOLUMES=( piler_db piler_manticore piler_etc piler_store piler_astore piler_tmp piler_traefik piler_error )
 

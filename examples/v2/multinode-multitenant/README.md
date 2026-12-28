@@ -5,8 +5,8 @@ node and any number of worker nodes, the emails stored in S3-compatible
 object storage. It follows the conventions of the
 [single-node example](../single-node/).
 
-The `.env` files have piler-ee 2.4.2, piler-smtp 1.1.13 and scanner 1.4.2.
-Tested with piler-ee 2.2.5, piler-smtp 1.1.7 and scanner 1.3.1, one master
+The `.env` files have piler-ee 2.4.4, piler-smtp 1.1.13 and scanner 1.4.4.
+piler-ee 2.4.4 is tested with MariaDB 13.1 and Manticore 29.9.0, one master
 and two workers.
 
 ## The layout
@@ -283,7 +283,7 @@ Upgrade the workers first, one at a time, then the master. On each node,
 in its directory:
 
 ```
-piler-upgrade.sh 2.3.1
+piler-upgrade.sh 2.4.4
 ```
 
 It shows the [upgrade notes](https://docs.mailpiler.com/piler-ee-fiber/upgrade/)
@@ -304,6 +304,21 @@ A worker with the RustFS service: put `COMPOSE_PROFILES=s3` into its
 
 By hand: set `PILER_VERSION` in `.env`, then `docker compose pull` and
 `docker compose up -d --wait`.
+
+MariaDB is 13.1 now (it was 12.0.2). With the new `docker-compose.yaml`,
+upgrade MariaDB on its own on each node, before `piler-upgrade.sh`:
+
+1. Make a backup (`piler-backup.sh`), and keep the old
+   `docker-compose.yaml`.
+2. `docker compose up -d --wait mysql`: it starts 13.1 on the existing data
+   and upgrades the system tables (`MARIADB_AUTO_UPGRADE`).
+3. Then upgrade piler-ee with `piler-upgrade.sh 2.4.4`.
+
+In this order the dump `piler-upgrade.sh` makes is of 13.1. A full dump of
+12.0.2 can't be loaded into 13.1 (`Column count of mysql.proc is wrong`): to
+go back to one, load it into an empty 12.0.2, with the old
+`docker-compose.yaml`. `piler-backup.sh restore` does that by itself, it
+restores the `docker-compose.yaml` of the backup too.
 
 A worker's `docker-compose.yaml` doesn't mount `license.pub` any more: it needs
 piler-smtp 1.1.13 or later, an older one doesn't start without the file. Set
