@@ -6,7 +6,7 @@ object storage. It follows the conventions of the
 [single-node example](../single-node/).
 
 The `.env` files have piler-ee 2.4.4, piler-smtp 1.1.13 and scanner 1.4.4.
-piler-ee 2.4.4 is tested with MariaDB 13.1 and Manticore 29.9.0, one master
+piler-ee 2.4.4 is tested with MariaDB 13.1 and Manticore 32.1.3, one master
 and two workers.
 
 ## The layout
