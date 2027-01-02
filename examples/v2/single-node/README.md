@@ -95,6 +95,21 @@ Each one runs only its own engine, which starts on the first request. See
 [GOTENBERG_ADDR](https://docs.mailpiler.com/piler-ee-fiber/fiber-ui-config-options/#gotenberg_addr)
 and [GOTENBERG_OFFICE_ADDR](https://docs.mailpiler.com/piler-ee-fiber/fiber-ui-config-options/#gotenberg_office_addr).
 
+### Microsoft Teams archive
+
+The Teams collector (piler-ee 2.4.5 or later, a licensed add-on) is in
+`docker-compose.yaml`, but it starts only when you turn it on:
+
+1. Register the application in Microsoft Entra, see
+   [Microsoft Teams archiving](https://docs.mailpiler.com/piler-ee-fiber/teams-archiving/).
+2. In `env`: `TEAMS_ENABLED=true`, `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`,
+   `AZURE_CLIENT_SECRET`, and the database of the collector,
+   `DSN=piler:<MYSQL_PASSWORD>@tcp(mysql:3306)/?parseTime=true`.
+3. In `.env`: `COMPOSE_PROFILES=teams` (`gotenberg,teams` with both).
+4. `docker compose up -d --force-recreate piler-ui teams`
+
+The files are in the `piler_teams` volume, `scripts/piler-backup.sh` backs it up.
+
 ### Tenants
 
 With a multi-tenant license, each tenant has its own hostname. Add it to

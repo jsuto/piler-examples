@@ -144,6 +144,8 @@ services:
       # The audit events the SIEM didn't take yet, shared by piler-ui and
       # pilerimport (piler): either one sends the other's when it's back
       - piler_siem_spool:/var/piler/siem-spool
+      # For scripts/piler-backup.sh, which backs up the volumes of this container
+      - piler_teams:/var/piler/teams
       - ./license.jwt:/etc/piler/license.jwt:ro
       - ./piler.key:/etc/piler/piler.key:ro
       - ./env:/var/piler/.env
@@ -196,6 +198,7 @@ services:
       # The audit events the SIEM didn't take yet, shared by piler-ui and
       # pilerimport (piler): either one sends the other's when it's back
       - piler_siem_spool:/var/piler/siem-spool
+      - piler_teams:/var/piler/teams
       - ./license.jwt:/etc/piler/license.jwt:ro
       - ./piler.key:/etc/piler/piler.key:ro
       - ./env:/app/.env
@@ -279,6 +282,28 @@ services:
       manticore:
         condition: service_healthy
 
+  # The Microsoft Teams archive, a licensed add-on (see the README): it starts
+  # only with COMPOSE_PROFILES=teams in .env
+  teams:
+    image: sutoj/teams:${PILER_VERSION:?run setup.sh first}
+    container_name: teams
+    restart: unless-stopped
+    init: true
+    profiles: [teams]
+    user: "2001:1001"
+    <<: *networks
+    volumes:
+      # piler-ui shows and purges these files
+      - piler_teams:/var/piler/teams
+      - ./license.jwt:/etc/piler/license.jwt:ro
+      - ./piler.key:/etc/piler/piler.key:ro
+      - ./env:/app/.env:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+      manticore:
+        condition: service_healthy
+
   traefik:
     image: traefik:v3.7.11
     container_name: traefik
@@ -334,6 +359,7 @@ volumes:
   piler_export: {}
   piler_tenant: {}
   piler_siem_spool: {}
+  piler_teams: {}
 
 networks:
   piler:

@@ -63,7 +63,7 @@ LOCK="backups/.lock"
 # Inside the manticore container, on its data volume
 MANTICORE_STAGING="/var/lib/manticore/piler-backup"
 # The files of the piler container that are backed up, if the node has them
-PILER_PATHS="/var/piler/store /var/piler/astore /etc/piler /var/piler/error /var/piler/tenant /var/piler/s3"
+PILER_PATHS="/var/piler/store /var/piler/astore /etc/piler /var/piler/error /var/piler/tenant /var/piler/s3 /var/piler/teams"
 
 error() {
    echo "ERROR: $*" >&2
