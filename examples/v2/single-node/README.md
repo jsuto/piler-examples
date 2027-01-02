@@ -102,9 +102,8 @@ The Teams collector (piler-ee 2.4.5 or later, a licensed add-on) is in
 
 1. Register the application in Microsoft Entra, see
    [Microsoft Teams archiving](https://docs.mailpiler.com/piler-ee-fiber/teams-archiving/).
-2. In `env`: `TEAMS_ENABLED=true`, `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`,
-   `AZURE_CLIENT_SECRET`, and the database of the collector,
-   `DSN=piler:<MYSQL_PASSWORD>@tcp(mysql:3306)/?parseTime=true`.
+2. In `env`: `TEAMS_ENABLED=true`, `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` and
+   `AZURE_CLIENT_SECRET`. The collector uses the `MYSQL_*` settings there.
 3. In `.env`: `COMPOSE_PROFILES=teams` (`gotenberg,teams` with both).
 4. `docker compose up -d --force-recreate piler-ui teams`
 
